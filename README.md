@@ -1,17 +1,11 @@
-# Reto en 15
+# Reel Sprint
 
-Genera un guion para un reel de 15 segundos en tres tomas.
+Choose a niche and a goal. Get a 15-second storyboard with a hook, three shots, and a caption to copy.
 
-[Probar la demo](https://juano-labs.juano-xd-gl.chatgpt.site/apps/reto-en-15/index.html) · [Ver Juano Labs](https://juano-labs.juano-xd-gl.chatgpt.site/)
+[Try the live demo](https://juano-labs.juano-xd-gl.chatgpt.site/apps/reto-en-15/) · [Juano Labs](https://juano-labs.juano-xd-gl.chatgpt.site/)
 
-## Cómo usarlo
+## Run it locally
 
-Elige un tema y una meta y pulsa **Crear guion**. Si quieres variar el resultado, pulsa **Otra idea**. Con **Copiar guion** puedes llevarte el texto.
+From this folder, run `python3 -m http.server 8080` and open http://localhost:8080/. No package install or API key is needed.
 
-## Cómo ejecutarlo
-
-Sirve esta carpeta con cualquier servidor de archivos estáticos y abre index.html. Por ejemplo, ejecuta python -m http.server 8000 desde esta carpeta y abre http://localhost:8000. No hay paso de compilación ni dependencias externas. Si activas GitHub Pages, selecciona la rama principal y la carpeta raíz (/).
-
-## Juano Labs
-
-[Instagram · @diegx_xd_gl](https://www.instagram.com/diegx_xd_gl/)
+Made something cool? Tag **[@diegx_xd_gl](https://www.instagram.com/diegx_xd_gl/)** on Instagram.
