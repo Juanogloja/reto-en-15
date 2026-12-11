@@ -1,1 +1,82 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reel Sprint · Juano Labs</title><link rel="stylesheet" href="./app.css"><script src="app.js" defer></script><style>.frame{display:grid;grid-template-columns:4.4rem 1fr;gap:.8rem;padding:1rem 0;border-bottom:1px solid #8884}.frame:last-child{border-bottom:none}.frame b{font-variant-numeric:tabular-nums}.frame p{margin:.35rem 0 0}</style></head><body><main class="shell"><header class="top"><a href="https://juano-labs.juano-xd-gl.chatgpt.site/">← Juano Labs</a><h1>Reel Sprint</h1><p>Three shots, 15 seconds. Get a script you can film.</p></header><form class="panel" id="form"><div class="field"><label for="nicho">What’s your reel about?</label><select id="nicho"><option value="negocio">Local business</option><option value="educacion">Education</option><option value="gastronomia">Food and cooking</option><option value="creacion">Creative portfolio</option></select></div><div class="field"><label for="meta">What’s your goal?</label><select id="meta"><option value="consultas">Get inquiries</option><option value="informar">Explain an idea</option><option value="comunidad">Start a conversation</option></select></div><div class="actions"><button type="submit">Generate script</button><button type="button" id="otra" disabled>Another idea</button></div></form><section class="panel result" id="resultado" hidden aria-labelledby="titulo"><h2 id="titulo">Your script</h2><div id="guion"></div><div class="actions"><button type="button" id="copiar">Copy script</button></div><p id="aviso" role="status"></p><textarea id="respaldo" readonly hidden aria-label="Script to copy"></textarea></section><footer><small><a href="https://www.instagram.com/diegx_xd_gl/" target="_blank" rel="noopener noreferrer">Follow @diegx_xd_gl</a></small></footer></main></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reto en 15 · Generador de guiones para reels y TikTok · Juano Labs</title>
+<meta name="description" content="Genera un guion de reel en 1 clic: gancho viral, tomas con tiempos, texto en pantalla, caption y hashtags. Incluye teleprompter. Gratis.">
+<meta property="og:title" content="Reto en 15 🎬 · Tu próximo reel, escrito en 1 clic">
+<meta property="og:description" content="Gancho, tomas, caption y hashtags + teleprompter. Gratis.">
+<meta property="og:image" content="https://juanogloja.github.io/reto-en-15/assets/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#09080f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<link rel="stylesheet" href="assets/jl.css">
+<style>
+.hook{font-size:clamp(1.4rem,3.4vw,2.1rem);font-weight:900;letter-spacing:-.03em;line-height:1.12;margin:.2rem 0 .6rem}
+.shots{list-style:none;padding:0;margin:0;display:grid;gap:.6rem;counter-reset:s}
+.shots li{display:grid;grid-template-columns:auto 1fr;gap:.9rem;padding:.9rem 1rem;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.shots time{font:800 .8rem var(--mono);padding:.35rem .55rem;border-radius:9px;background:var(--grad);color:#1a0d12;height:max-content}
+.shots b{display:block}
+.shots small{display:block;color:var(--muted);margin-top:.15rem}
+.shots .ost{display:inline-block;margin-top:.4rem;font-size:.82rem;font-weight:800;padding:.2rem .5rem;border-radius:7px;background:#fff;color:#111}
+.caption{white-space:pre-wrap;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:1rem;font-size:.95rem}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.4rem}
+.prompter{position:fixed;inset:0;z-index:300;background:#000;color:#fff;overflow:hidden;display:grid}
+.prompter .txt{position:absolute;left:0;right:0;top:100%;padding:0 8vw;font-size:clamp(2rem,6vw,4.2rem);font-weight:800;line-height:1.3;text-align:center}
+.prompter .bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:.5rem;justify-content:center;padding:1rem;background:linear-gradient(transparent,#000 40%);z-index:2}
+.prompter .mid{position:absolute;left:0;right:0;top:38%;height:2px;background:rgba(255,61,129,.6);z-index:1}
+.prompter.mirror .txt{transform:scaleX(-1)}
+.saved{display:grid;gap:.4rem}
+.saved button{text-align:left}
+</style>
+<script defer src="assets/jl.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body data-repo="reto-en-15">
+<main class="wrap">
+  <section class="hero">
+    <span class="kicker"><i></i> Bloqueo creativo: eliminado</span>
+    <h1>Tu próximo reel, <span class="g">escrito en 1 clic</span>.</h1>
+    <p class="lead">Gancho que retiene, tomas con tiempos, texto en pantalla, caption y hashtags. Y un teleprompter para grabarlo ya.</p>
+  </section>
+  <div class="grid2">
+    <section class="card stack" aria-label="Configuración">
+      <div><span class="l">Tu nicho</span><div class="chips" id="nichos"></div></div>
+      <div><span class="l">Objetivo</span><div class="chips" id="objetivos"></div></div>
+      <div><span class="l">Duración</span><div class="chips" id="duraciones"></div></div>
+      <div><label class="l" for="tema">Tema concreto (opcional)</label><input class="in" id="tema" maxlength="60" placeholder="ej. desayunos rápidos, rutina en casa, iPhone…"></div>
+      <button class="btn p big" id="generar" type="button">🎲 Generar guion</button>
+      <div id="guardadosBox" hidden><hr class="s"><span class="l">Guardados</span><div class="saved" id="guardados"></div></div>
+    </section>
+    <section class="card stack" aria-live="polite" aria-label="Guion">
+      <div>
+        <div class="sec"><span class="l" style="margin:0">🪝 Gancho (0–3 s)</span><button class="btn sm ghost" id="otroGancho" type="button">↻ Otro</button></div>
+        <p class="hook" id="gancho"></p>
+      </div>
+      <div><span class="l">🎥 Tomas</span><ol class="shots" id="tomas"></ol></div>
+      <div><span class="l">🎵 Audio sugerido</span><p class="muted" id="audio" style="margin:0"></p></div>
+      <div>
+        <div class="sec"><span class="l" style="margin:0">✍️ Caption</span><button class="btn sm ghost" id="copiarCaption" type="button">Copiar</button></div>
+        <div class="caption" id="caption"></div>
+      </div>
+      <div class="row">
+        <button class="btn v" id="prompter" type="button">📜 Teleprompter</button>
+        <button class="btn" id="copiarTodo" type="button">📋 Copiar todo</button>
+        <button class="btn" id="guardar" type="button">⭐ Guardar</button>
+        <button class="btn ghost" id="historia" type="button">📲 Historia</button>
+      </div>
+    </section>
+  </div>
+</main>
+<div class="prompter" id="tp" hidden role="dialog" aria-label="Teleprompter">
+  <div class="mid"></div>
+  <div class="txt" id="tpTxt"></div>
+  <div class="bar">
+    <button class="btn sm" id="tpPlay" type="button">⏯ Pausa</button>
+    <button class="btn sm" id="tpMenos" type="button">🐢 Más lento</button>
+    <button class="btn sm" id="tpMas" type="button">🐇 Más rápido</button>
+    <button class="btn sm" id="tpEspejo" type="button">⇋ Espejo</button>
+    <button class="btn sm p" id="tpCerrar" type="button">✕ Cerrar</button>
+  </div>
+</div>
+</body>
+</html>
