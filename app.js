@@ -26,6 +26,7 @@ function mostrar(){
   info.append(nombre,plano,voz);div.append(marca,info);return div;
  }));
  texto=bloques.map(([t,n,a,l])=>t+' | '+n+'\nShot: '+a+'\nVoice-over or text: “'+l+'”').join('\n\n');
+ promptLines=bloques.map(row=>row[3]); resetPrompt();
  $('resultado').hidden=false;$('otra').disabled=false;$('aviso').textContent='';$('respaldo').hidden=true;
 }
 $('form').addEventListener('submit',e=>{e.preventDefault();variante=0;mostrar();});
@@ -34,3 +35,48 @@ $('copiar').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(texto);$('aviso').textContent='Script copied.';}
  catch{$('respaldo').hidden=false;$('respaldo').value=texto;$('respaldo').focus();$('respaldo').select();$('aviso').textContent='Select and copy the text.';}
 });
+
+let promptLines=[], promptTime=0, promptStart=null, promptFrame=0;
+function paintPrompt(){
+ const done=promptTime>=15, index=promptTime<3?0:promptTime<11?1:2;
+ $('prompt-progress').value=promptTime;
+ const line=promptLines[index]||'';
+ if($('prompt-line').textContent!==line)$('prompt-line').textContent=line;
+ const beat=['Hook','Main shot','Closing shot'][index]+' · '+Math.floor(promptTime)+' / 15 s';
+ if($('prompt-beat').textContent!==beat)$('prompt-beat').textContent=beat;
+ $('prompt-play').textContent=promptStart!==null?'Pause':done?'Replay':promptTime>0?'Resume':'Start';
+}
+function resetPrompt(){
+ cancelAnimationFrame(promptFrame);promptStart=null;promptTime=0;
+ $('prompt-status').textContent='';paintPrompt();
+}
+function pausePrompt(){
+ if(promptStart===null)return;
+ promptTime=Math.min(15,(performance.now()-promptStart)/1000);
+ cancelAnimationFrame(promptFrame);promptStart=null;paintPrompt();
+}
+function tickPrompt(now){
+ if(promptStart===null)return;
+ promptTime=Math.min(15,Math.max(0,(now-promptStart)/1000));
+ if(promptTime===15){promptStart=null;paintPrompt();$('prompt-status').textContent='Rehearsal complete.';return;}
+ paintPrompt();promptFrame=requestAnimationFrame(tickPrompt);
+}
+$('toggle-prompter').addEventListener('click',()=>{
+ const panel=$('prompter');panel.hidden=!panel.hidden;
+ $('toggle-prompter').setAttribute('aria-expanded',String(!panel.hidden));
+ $('toggle-prompter').textContent=panel.hidden?'Rehearse':'Hide teleprompter';
+ if(panel.hidden)pausePrompt();else $('prompt-play').focus();
+});
+$('prompt-play').addEventListener('click',()=>{
+ if(promptStart!==null){pausePrompt();return;}
+ if(promptTime>=15)resetPrompt();
+ $('prompt-status').textContent='';promptStart=performance.now()-promptTime*1000;
+ paintPrompt();promptFrame=requestAnimationFrame(tickPrompt);
+});
+$('prompt-reset').addEventListener('click',resetPrompt);
+$('prompt-mirror').addEventListener('click',()=>{
+ const on=$('prompter').dataset.mirror!=='true';
+ $('prompter').dataset.mirror=String(on);
+ $('prompt-mirror').setAttribute('aria-pressed',String(on));
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pausePrompt();});
